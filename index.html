@@ -1,0 +1,1234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Concrete Placement Summary</title>
+<!-- Home-screen app (iPad/iPhone "Add to Home Screen"): full-screen launch, name + icon -->
+<meta name="theme-color" content="#1f4e79">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Concrete">
+<link rel="apple-touch-icon" href="Concrete_icon.png">
+<link rel="icon" type="image/png" href="Concrete_icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+  :root{
+    --bg:#f4f6f8; --panel:#ffffff; --ink:#1f2933; --muted:#6b7785;
+    --line:#d9e0e6; --line-strong:#b9c4cd;
+    --brand:#1f4e79; --brand-700:#16395a; --brand-50:#eaf1f8;
+    --accent:#2f80b8;
+    --danger:#b42318; --danger-bg:#fdecea;
+    --warn:#b54708; --warn-bg:#fff6e8; --warn-line:#f3d9a8;
+    --ok:#2e7d32;
+    --shadow:0 1px 2px rgba(16,24,40,.06), 0 1px 3px rgba(16,24,40,.10);
+    --radius:10px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+    color:var(--ink); background:var(--bg); font-size:15px; line-height:1.45;
+  }
+  button{font-family:inherit}
+  input,textarea,select{font-family:inherit;font-size:15px;color:var(--ink)}
+  .wrap{max-width:1100px;margin:0 auto;padding:20px 18px 70px}
+
+  /* ---------- Top brand bar ---------- */
+  .appbar{
+    background:var(--brand); color:#fff;
+    display:flex;align-items:center;gap:12px;
+    padding:12px 18px; box-shadow:var(--shadow);
+    padding-left:max(18px, env(safe-area-inset-left));
+    padding-right:max(18px, env(safe-area-inset-right));
+  }
+  .appbar .logo{font-weight:700;letter-spacing:.3px}
+  .appbar .sub{opacity:.8;font-size:13px}
+  .appbar .spacer{flex:1}
+  .appbar .siteTag{
+    background:rgba(255,255,255,.14); padding:4px 10px;border-radius:999px;
+    font-size:13px; display:none; align-items:center; gap:6px; max-width:46vw;
+    overflow:hidden; white-space:nowrap; text-overflow:ellipsis;
+  }
+
+  /* ---------- Buttons ---------- */
+  .btn{
+    border:1px solid var(--line-strong); background:#fff; color:var(--ink);
+    padding:8px 14px;border-radius:8px;cursor:pointer;font-size:14px;font-weight:600;
+    display:inline-flex;align-items:center;gap:7px;transition:.12s;
+  }
+  .btn:hover{background:#f3f6f9}
+  .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  .btn.primary:hover{background:var(--brand-700)}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .btn.sm{padding:6px 10px;font-size:13px}
+
+  /* ---------- Cards ---------- */
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+
+  /* ---------- Setup screen ---------- */
+  #setup .card{max-width:880px;margin:26px auto;padding:24px 26px}
+  #setup h1{margin:0 0 4px;font-size:22px;color:var(--brand-700)}
+  #setup p.lead{margin:0 0 14px;color:var(--muted)}
+  .setup-sec{font-size:12.5px;font-weight:700;color:var(--brand-700);text-transform:uppercase;
+    letter-spacing:.5px;margin:24px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+  .field{margin-bottom:16px}
+  .field label{display:block;font-weight:600;margin-bottom:7px}
+  .field .hint{font-weight:400;color:var(--muted);font-size:13px}
+  input.text, select.text, textarea.text{
+    width:100%;padding:11px 12px;border:1px solid var(--line-strong);border-radius:8px;background:#fff;
+  }
+  textarea.text{resize:vertical;min-height:64px;line-height:1.5}
+  input.text:focus,textarea:focus,select:focus,input.loc:focus{outline:2px solid var(--brand-50);border-color:var(--brand)}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+  @media(max-width:680px){.row2,.row3{grid-template-columns:1fr}}
+
+  .stepper{display:inline-flex;align-items:center;border:1px solid var(--line-strong);border-radius:8px;overflow:hidden;background:#fff}
+  .stepper button{width:42px;height:42px;border:none;background:#f3f6f9;font-size:22px;line-height:1;cursor:pointer;color:var(--brand);font-weight:700}
+  .stepper button:hover{background:var(--brand-50)}
+  .stepper input{width:54px;height:42px;border:none;border-left:1px solid var(--line);border-right:1px solid var(--line);text-align:center;font-size:16px;font-weight:600;-moz-appearance:textfield}
+  .stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+
+  .setup-actions{display:flex;gap:12px;align-items:center;margin-top:22px}
+  .setup-actions .spacer{flex:1}
+  .resume{margin:0 auto 18px;max-width:880px}
+  .resume .card{display:flex;gap:12px;align-items:center;padding:14px 18px;border-left:4px solid var(--accent)}
+  .resume .card .t{font-weight:600}
+  .resume .card .m{color:var(--muted);font-size:13px}
+
+  /* ---------- Form screen ---------- */
+  #form{display:none}
+  .toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:18px 0 14px}
+  .toolbar .spacer{flex:1}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;align-items:flex-end;border-bottom:2px solid var(--line);margin-bottom:0}
+  .tab{
+    border:1px solid var(--line);border-bottom:none;background:#eef2f5;color:var(--muted);
+    padding:10px 18px;border-radius:9px 9px 0 0;cursor:pointer;font-weight:600;position:relative;top:2px;
+  }
+  .tab:hover{color:var(--ink)}
+  .tab.active{background:var(--panel);color:var(--brand-700);border-color:var(--line);border-bottom:2px solid var(--panel)}
+  .addbtn{
+    border:1px dashed var(--line-strong);background:#fff;color:var(--brand);
+    padding:9px 14px;border-radius:9px;cursor:pointer;font-weight:600;position:relative;top:2px;
+  }
+  .addbtn:hover{background:var(--brand-50);border-color:var(--brand)}
+
+  .panel{background:var(--panel);border:1px solid var(--line);border-top:none;border-radius:0 0 var(--radius) var(--radius);padding:20px 22px}
+  .panel h2{margin:0 0 3px;font-size:20px;color:var(--brand-700)}
+  .panel .barnsub{color:var(--muted);font-size:13px;margin-bottom:10px}
+  .barnctl{display:flex;gap:8px;margin:0 0 6px;flex-wrap:wrap}
+  .barnctl button{
+    border:1px solid var(--line);background:#fff;color:var(--muted);font-size:12.5px;font-weight:600;
+    padding:5px 11px;border-radius:7px;cursor:pointer;display:inline-flex;gap:6px;align-items:center;
+  }
+  .barnctl button:hover{background:#f3f6f9;color:var(--ink)}
+  .barnctl button.danger:hover{background:var(--danger-bg);color:var(--danger);border-color:#f3c0bb}
+
+  .secthead{font-size:12.5px;font-weight:700;color:var(--brand-700);text-transform:uppercase;
+    letter-spacing:.5px;margin:22px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+  .sfields{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+  @media(max-width:820px){.sfields{grid-template-columns:1fr 1fr}}
+  @media(max-width:520px){.sfields{grid-template-columns:1fr}}
+  .bfield label{display:block;font-weight:600;margin-bottom:7px}
+  .bfield .sub{font-weight:400;color:var(--muted);font-size:12.5px}
+  .bfield input.text, .bfield select.text{width:100%}
+  .inline{display:flex;align-items:center;gap:8px}
+  .inline select.selsm{padding:11px 10px;border:1px solid var(--line-strong);border-radius:8px;background:#fff;flex:0 0 auto}
+  .inline .unit{color:var(--muted);font-size:13px}
+  .linkbtn{margin-top:7px;border:none;background:transparent;color:var(--accent);font-size:12.5px;font-weight:600;
+    cursor:pointer;padding:0;display:inline-flex;gap:4px;align-items:center}
+  .linkbtn:hover{text-decoration:underline}
+  .chip{display:inline-block;margin:4px 0 2px;padding:8px 13px;border-radius:8px;background:var(--brand-50);
+    color:var(--brand-700);font-weight:600;font-size:14px;border:1px solid #cfe0ef}
+  .chip.muted{background:#f3f6f9;color:var(--muted);border-color:var(--line);font-weight:500}
+  .warn{color:var(--warn);background:var(--warn-bg);border:1px solid var(--warn-line);
+    font-size:12.5px;margin-top:7px;padding:6px 9px;border-radius:7px;display:flex;gap:6px;align-items:flex-start;line-height:1.4}
+
+  .toast{
+    position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);
+    background:var(--brand-700);color:#fff;padding:11px 18px;border-radius:9px;box-shadow:0 6px 20px rgba(0,0,0,.25);
+    opacity:0;pointer-events:none;transition:.25s;font-size:14px;z-index:50;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  /* ---------- Print report ---------- */
+  #printArea{display:none}
+  @media print{
+    @page{size:landscape;margin:0.5in}
+    .appbar,.toolbar,.tabs,.panel,#setup,.resume,.toast{display:none !important}
+    body{background:#fff}
+    .wrap{max-width:none;padding:0}
+    #printArea{display:block;color:#000}
+    .phead{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid var(--brand);padding-bottom:8px;margin-bottom:10px}
+    .phead .pco{font-size:16px;font-weight:700;color:var(--brand)}
+    .phead .ptitle{font-size:13px;font-weight:700;margin-top:1px}
+    .phead .paddr{font-size:10px;color:#444;margin-top:2px}
+    .phead .pright{text-align:right;font-size:11px}
+    .pblocks{display:flex;gap:30px;font-size:11px;margin-bottom:8px}
+    .pblocks b{color:#000}
+    table.pband{width:100%;border-collapse:collapse;font-size:11px;margin-bottom:10px;background:#eef3f8;border:1px solid #9bb4cb}
+    table.pband td{padding:4px 8px;vertical-align:top}
+    table.pband td.l{font-weight:700;width:1%;white-space:nowrap;color:#16395a}
+    table.ptab{width:100%;border-collapse:collapse;font-size:10px;table-layout:fixed}
+    table.ptab th,table.ptab td{border:1px solid #555;padding:4px 5px;vertical-align:top;text-align:center;word-wrap:break-word}
+    table.ptab th{background:#e8eef4;font-size:9.5px}
+    table.ptab td.times{text-align:left;white-space:pre-line}
+    .pnotes{font-size:11px;margin-top:10px}
+    .pnotes b{display:block;margin-bottom:3px}
+    .pnotes div{margin:2px 0}
+  }
+</style>
+</head>
+<body>
+
+<div class="appbar">
+  <span class="logo">Johnson Engineering</span>
+  <span class="sub">Concrete Placement Summary</span>
+  <span class="spacer"></span>
+  <span class="siteTag" id="siteTag">🧱 <b id="siteTagName"></b></span>
+</div>
+
+<!-- ============ SETUP SCREEN ============ -->
+<section id="setup" class="wrap">
+  <div class="resume" id="resumeBox" style="display:none">
+    <div class="card">
+      <div style="flex:1">
+        <div class="t">Resume previous session</div>
+        <div class="m" id="resumeMeta"></div>
+      </div>
+      <button class="btn" id="resumeDiscard">Discard</button>
+      <button class="btn primary" id="resumeBtn">Resume</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h1>Concrete Placement Summary</h1>
+    <p class="lead">Fill in the report, client, project, and placement details, then choose how many samples you took. Each sample becomes its own tab.</p>
+
+    <div class="setup-sec">Report</div>
+    <div class="row2">
+      <div class="field">
+        <label for="f_reportDate">Report date</label>
+        <input class="text" id="f_reportDate" type="date">
+      </div>
+      <div class="field">
+        <label for="f_tech">Technician <span class="hint">(JEG personnel on site)</span></label>
+        <input class="text" id="f_tech" type="text" placeholder="e.g. Matt Johnson" autocomplete="off">
+      </div>
+    </div>
+
+    <div class="setup-sec">Client</div>
+    <div class="field">
+      <label for="f_clientName">Client name</label>
+      <input class="text" id="f_clientName" type="text" placeholder="e.g. Gruber Livestock South LLC" autocomplete="off">
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label for="f_clientAddr1">Address line 1</label>
+        <input class="text" id="f_clientAddr1" type="text" placeholder="e.g. 236 Lincolnshire Lane" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="f_clientAddr2">Address line 2 <span class="hint">(city, state ZIP)</span></label>
+        <input class="text" id="f_clientAddr2" type="text" placeholder="e.g. Bolingbrook, IL 60440" autocomplete="off">
+      </div>
+    </div>
+
+    <div class="setup-sec">Project</div>
+    <div class="row3">
+      <div class="field">
+        <label for="f_jegNo">JEG No.</label>
+        <input class="text" id="f_jegNo" type="text" placeholder="e.g. 0169-01" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="f_projName">Project name</label>
+        <input class="text" id="f_projName" type="text" placeholder="e.g. Gruber Livestock South LLC" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="f_projLoc">Project location</label>
+        <input class="text" id="f_projLoc" type="text" placeholder="e.g. Steuben, WI" autocomplete="off">
+      </div>
+    </div>
+
+    <div class="setup-sec">Placement</div>
+    <div class="row3">
+      <div class="field">
+        <label for="f_placeDate">Placement date</label>
+        <input class="text" id="f_placeDate" type="date">
+      </div>
+      <div class="field">
+        <label for="f_weather">Weather</label>
+        <input class="text" id="f_weather" type="text" list="weatherOptions" placeholder="e.g. Partly Cloudy" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="f_method">Placement method</label>
+        <input class="text" id="f_method" type="text" list="methodOptions" placeholder="e.g. Pump" autocomplete="off">
+      </div>
+    </div>
+    <div class="row3">
+      <div class="field">
+        <label for="f_placeLoc">Placement location</label>
+        <input class="text" id="f_placeLoc" type="text" placeholder="e.g. Subgrade of manure pit" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="f_locDetails">Location details</label>
+        <input class="text" id="f_locDetails" type="text" placeholder="e.g. Floor" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="f_mix">Mix design</label>
+        <input class="text" id="f_mix" type="text" placeholder="e.g. 4500" autocomplete="off">
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label for="f_contractor">Contractor</label>
+        <input class="text" id="f_contractor" type="text" list="contractorOptions" placeholder="e.g. Jerico Construction" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="f_supplier">Concrete supplier</label>
+        <input class="text" id="f_supplier" type="text" list="supplierOptions" placeholder="e.g. Bard Materials" autocomplete="off">
+      </div>
+    </div>
+
+    <div class="setup-sec">Samples &amp; notes</div>
+    <div class="field">
+      <label for="sampleCountInput">How many samples did you take?</label>
+      <div class="stepper">
+        <button type="button" id="scDec" aria-label="decrease">−</button>
+        <input id="sampleCountInput" type="number" min="1" max="40" value="1" inputmode="numeric" aria-label="number of samples">
+        <button type="button" id="scInc" aria-label="increase">+</button>
+      </div>
+      <div class="hint" style="margin-top:7px">You can add, duplicate, or remove samples once you're in the form.</div>
+    </div>
+    <div class="field">
+      <label for="f_notes">Report notes <span class="hint">(one per line — appear under the table)</span></label>
+      <textarea class="text" id="f_notes" rows="3"></textarea>
+    </div>
+
+    <div class="setup-actions">
+      <button class="btn" id="loadFileBtn">📂 Open saved file…</button>
+      <span class="spacer"></span>
+      <button class="btn primary" id="startBtn">Open samples →</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FORM SCREEN ============ -->
+<section id="form" class="wrap">
+  <div class="toolbar">
+    <button class="btn sm" id="setupBtn">⚙ Report info</button>
+    <span class="spacer"></span>
+    <button class="btn sm" id="saveBtn">💾 Save file</button>
+    <button class="btn sm" id="openBtn">📂 Open</button>
+    <button class="btn sm" id="printBtn">🖨 Print</button>
+    <button class="btn sm primary" id="xlsxBtn">⬇ Export to Excel</button>
+  </div>
+
+  <div class="tabs" id="tabs"></div>
+  <div class="panel" id="panel"></div>
+</section>
+
+<div id="printArea"></div>
+<div class="toast" id="toast"></div>
+
+<!-- suggestion lists (free text still allowed) -->
+<datalist id="methodOptions"></datalist>
+<datalist id="weatherOptions"></datalist>
+<datalist id="specSizeOptions"></datalist>
+<datalist id="sampleTypeOptions"></datalist>
+<datalist id="admixOptions"></datalist>
+<datalist id="contractorOptions"></datalist>
+<datalist id="supplierOptions"></datalist>
+
+<!-- hidden file input for loading -->
+<input type="file" id="fileInput" accept=".html,.json,text/html,application/json" style="display:none">
+
+<script>
+"use strict";
+
+/* ================================================================== *
+ *  Concrete Placement Summary — standalone field form
+ *  Setup page captures report/client/project/placement details; each
+ *  concrete sample is a tab. Exports a real .xlsx (no libraries) that
+ *  reproduces the JEG report layout, plus a self-contained HTML save
+ *  the iPad can re-open by tapping. Sibling of the Truss / Wall forms.
+ * ================================================================== */
+
+const AUTOSAVE_KEY = "concretePlacement.autosave.v1";
+const LISTS_KEY    = "concretePlacement.lists.v1";
+
+/* ---- pick-list suggestions (free text always allowed) ---- */
+const METHOD_OPTIONS   = ["Pump","Chute","Conveyor","Buggy","Crane & bucket","Direct discharge","Tremie"];
+const WEATHER_OPTIONS  = ["Sunny","Partly Cloudy","Cloudy","Overcast","Windy","Rain","Snow","Hot & dry"];
+const SPEC_SIZES       = ['4"d x 8"h','6"d x 12"h'];
+const SAMPLE_TYPES     = ["NA","Acceptance","Information","Trial batch"];
+const ADMIX_OPTIONS    = ["NA","None","Air-entraining","Water reducer","Mid-range WR","High-range WR (superplasticizer)","Accelerator","Retarder","Fibers"];
+const CONSISTENCY_TYPES= ["Slump","Spread","Flow"];
+
+/* ---- ASTM-style soft range flags (non-blocking warnings) ---- */
+const FLAGS = {
+  slump:    {min:1,   max:8.5, hint:"Slump is outside the typical 1–8 in field range — confirm against the mix's target."},
+  air:      {min:3,   max:8,   hint:"Air is outside the typical 4.5–7.5% for air-entrained concrete — re-check the meter."},
+  unitWt:   {min:130, max:160, hint:"Unit weight is outside normalweight (≈135–155 lb/ft³)."},
+  concTemp: {min:40,  max:90,  hint:"Concrete temp is outside 40–90 °F — note hot/cold-weather provisions (ACI 305/306)."},
+};
+
+/* ------------------------------------------------------------------ *
+ *  State.  Samples are keyed by a generated id and ordered in
+ *  STATE.order; the displayed number is just the position (Sample 1,
+ *  Sample 2, …) so removing a sample renumbers the rest.
+ * ------------------------------------------------------------------ */
+function blankState(){
+  return {
+    reportDate:"", tech:"",
+    clientName:"", clientAddr1:"", clientAddr2:"",
+    jegNo:"", projName:"", projLoc:"",
+    placeDate:"", weather:"", method:"", placeLoc:"", locDetails:"", mix:"",
+    contractor:"", supplier:"",
+    notes:"",
+    order:[], samples:{}, active:null
+  };
+}
+let STATE = blankState();
+let PRISTINE_HTML = "";
+let _sid = 1;
+const newId = ()=>"s"+(_sid++);
+
+const DEFAULT_NOTES =
+  "Tests were conducted by Johnson Engineering Group, LLC.\n" +
+  "Field results were reported by field personnel and summarized herein.";
+
+function makeSample(){
+  return {
+    truck:"", ticket:"", vol:"",
+    batched:"", arrived:"", empty:"",
+    slumpType:"Slump", slumpVal:"",
+    air:"", unitWt:"", concTemp:"", airTemp:"",
+    admix:"NA",
+    cylinders:3, specimens:"", specimensManual:false,
+    specSize:'4"d x 8"h', sampleType:"NA",
+    footnote:""
+  };
+}
+
+let REMEMBERED = {contractors:[], suppliers:[]};
+
+/* ------------------------------------------------------------------ *
+ *  Small helpers
+ * ------------------------------------------------------------------ */
+const $ = sel => document.querySelector(sel);
+const el = (tag, props={}, kids=[]) => {
+  const n = document.createElement(tag);
+  for (const k in props){
+    if (k==="class") n.className = props[k];
+    else if (k==="text") n.textContent = props[k];
+    else if (k.startsWith("on") && typeof props[k]==="function") n.addEventListener(k.slice(2), props[k]);
+    else if (props[k]!==null && props[k]!==undefined) n.setAttribute(k, props[k]);
+  }
+  for (const c of [].concat(kids)) if (c) n.appendChild(typeof c==="string"?document.createTextNode(c):c);
+  return n;
+};
+function safeName(s){ return (s||"").replace(/[\\/:*?"<>|]+/g,"-").trim(); }
+function sampleNum(id){ return STATE.order.indexOf(id)+1; }
+function todayIso(){
+  const d=new Date(), p=n=>String(n).padStart(2,"0");
+  return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate());
+}
+function fmtDateShort(iso){
+  const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(iso||"");
+  if(!m) return iso||"";
+  return (+m[2])+"/"+(+m[3])+"/"+m[1];
+}
+function toMin(t){ const m=/^(\d{1,2}):(\d{2})$/.exec(t||""); return m? (+m[1])*60+(+m[2]) : null; }
+function placementMinutes(s){
+  const a=toMin(s.arrived), e=toMin(s.empty);
+  if(a==null||e==null) return null;
+  const d=e-a; return d>=0 ? d : null;
+}
+function fmtTime12(t){
+  const m=/^(\d{1,2}):(\d{2})$/.exec(t||""); if(!m) return "";
+  let h=+m[1]; const ap=h<12?"am":"pm"; let hh=h%12; if(hh===0) hh=12;
+  return hh+":"+m[2]+ap;
+}
+function specLetters(n){ const a=[]; for(let i=0;i<Math.max(0,n);i++) a.push(String.fromCharCode(65+i)); return a; }
+function autoSpecimens(num, cyl){
+  const n=parseInt(cyl,10); if(!n||n<1) return "";
+  return specLetters(n).map(L=> num+L).join(", ");
+}
+function specimensOf(id){
+  const s=STATE.samples[id];
+  return s.specimensManual ? s.specimens : autoSpecimens(sampleNum(id), s.cylinders);
+}
+function checkFlag(v, spec){
+  if(!spec) return null;
+  const t=(v==null?"":String(v)).trim();
+  if(t==="" || isNaN(Number(t))) return null;
+  const n=Number(t);
+  return (n<spec.min || n>spec.max) ? spec.hint : null;
+}
+function subLine(){
+  const p=[];
+  if(STATE.projName) p.push(STATE.projName);
+  if(STATE.jegNo) p.push("JEG No. "+STATE.jegNo);
+  if(STATE.placeDate) p.push(fmtDateShort(STATE.placeDate));
+  return p.join("   ·   ");
+}
+
+let _toastT=null;
+function toast(msg){
+  const t=$("#toast"); t.textContent=msg; t.classList.add("show");
+  clearTimeout(_toastT); _toastT=setTimeout(()=>t.classList.remove("show"),2000);
+}
+
+/* ------------------------------------------------------------------ *
+ *  Remembered contractor / supplier lists
+ * ------------------------------------------------------------------ */
+function loadLists(){
+  try{ const r=localStorage.getItem(LISTS_KEY); if(r) REMEMBERED=Object.assign({contractors:[],suppliers:[]}, JSON.parse(r)); }catch(e){}
+}
+function saveLists(){ try{ localStorage.setItem(LISTS_KEY, JSON.stringify(REMEMBERED)); }catch(e){} }
+function remember(kind, val){
+  val=(val||"").trim(); if(!val) return;
+  const arr=REMEMBERED[kind]||[];
+  const i=arr.indexOf(val); if(i>-1) arr.splice(i,1);
+  arr.unshift(val); REMEMBERED[kind]=arr.slice(0,30); saveLists();
+}
+function fillDatalist(id, values){
+  const dl=$("#"+id); if(!dl) return; dl.innerHTML="";
+  values.forEach(v=> dl.appendChild(el("option",{value:v})));
+}
+function refreshRememberedLists(){
+  fillDatalist("contractorOptions", REMEMBERED.contractors);
+  fillDatalist("supplierOptions", REMEMBERED.suppliers);
+}
+
+/* ------------------------------------------------------------------ *
+ *  Autosave + (de)serialize
+ * ------------------------------------------------------------------ */
+function autosave(){
+  try{ localStorage.setItem(AUTOSAVE_KEY, JSON.stringify(serialize())); }catch(e){}
+}
+const HEADER_KEYS = ["reportDate","tech","clientName","clientAddr1","clientAddr2",
+  "jegNo","projName","projLoc","placeDate","weather","method","placeLoc","locDetails","mix",
+  "contractor","supplier","notes"];
+function serialize(){
+  const out={ version:1, savedAt:new Date().toISOString(), order:STATE.order.slice(), samples:{} };
+  HEADER_KEYS.forEach(k=> out[k]=STATE[k]);
+  STATE.order.forEach(id=> out.samples[id]=Object.assign({}, STATE.samples[id]));
+  return out;
+}
+function deserialize(data){
+  STATE = blankState();
+  HEADER_KEYS.forEach(k=>{ if(data[k]!=null) STATE[k]=data[k]; });
+  _sid=1;
+  (data.order||[]).forEach(oldId=>{
+    const src=(data.samples && data.samples[oldId]) || {};
+    const id=newId();
+    STATE.samples[id]=Object.assign(makeSample(), src);
+    STATE.order.push(id);
+  });
+  if(STATE.order.length===0){ const id=newId(); STATE.samples[id]=makeSample(); STATE.order.push(id); }
+  STATE.active=STATE.order[0];
+}
+
+/* ================================================================== *
+ *  SETUP SCREEN
+ * ================================================================== */
+function buildSetup(){
+  if(!$("#f_reportDate").value) $("#f_reportDate").value = todayIso();
+  if(!$("#f_placeDate").value)  $("#f_placeDate").value  = todayIso();
+  if(!$("#f_notes").value)      $("#f_notes").value      = DEFAULT_NOTES;
+
+  const inp=$("#sampleCountInput");
+  const clamp=()=>{ let v=parseInt(inp.value,10); if(isNaN(v)||v<1) v=1; if(v>40) v=40; inp.value=v; };
+  $("#scDec").addEventListener("click",()=>{ inp.value=(parseInt(inp.value,10)||1)-1; clamp(); });
+  $("#scInc").addEventListener("click",()=>{ inp.value=(parseInt(inp.value,10)||0)+1; clamp(); });
+  inp.addEventListener("change", clamp);
+}
+function prefillSetup(){
+  $("#f_reportDate").value  = STATE.reportDate || todayIso();
+  $("#f_tech").value        = STATE.tech || "";
+  $("#f_clientName").value  = STATE.clientName || "";
+  $("#f_clientAddr1").value = STATE.clientAddr1 || "";
+  $("#f_clientAddr2").value = STATE.clientAddr2 || "";
+  $("#f_jegNo").value       = STATE.jegNo || "";
+  $("#f_projName").value    = STATE.projName || "";
+  $("#f_projLoc").value     = STATE.projLoc || "";
+  $("#f_placeDate").value   = STATE.placeDate || todayIso();
+  $("#f_weather").value     = STATE.weather || "";
+  $("#f_method").value      = STATE.method || "";
+  $("#f_placeLoc").value    = STATE.placeLoc || "";
+  $("#f_locDetails").value  = STATE.locDetails || "";
+  $("#f_mix").value         = STATE.mix || "";
+  $("#f_contractor").value  = STATE.contractor || "";
+  $("#f_supplier").value    = STATE.supplier || "";
+  $("#f_notes").value       = STATE.notes!=null ? STATE.notes : DEFAULT_NOTES;
+  $("#sampleCountInput").value = Math.max(1, STATE.order.length || 1);
+}
+function readSetup(){
+  STATE.reportDate  = $("#f_reportDate").value || "";
+  STATE.tech        = $("#f_tech").value.trim();
+  STATE.clientName  = $("#f_clientName").value.trim();
+  STATE.clientAddr1 = $("#f_clientAddr1").value.trim();
+  STATE.clientAddr2 = $("#f_clientAddr2").value.trim();
+  STATE.jegNo       = $("#f_jegNo").value.trim();
+  STATE.projName    = $("#f_projName").value.trim();
+  STATE.projLoc     = $("#f_projLoc").value.trim();
+  STATE.placeDate   = $("#f_placeDate").value || "";
+  STATE.weather     = $("#f_weather").value.trim();
+  STATE.method      = $("#f_method").value.trim();
+  STATE.placeLoc    = $("#f_placeLoc").value.trim();
+  STATE.locDetails  = $("#f_locDetails").value.trim();
+  STATE.mix         = $("#f_mix").value.trim();
+  STATE.contractor  = $("#f_contractor").value.trim();
+  STATE.supplier    = $("#f_supplier").value.trim();
+  STATE.notes       = $("#f_notes").value;
+}
+function sampleHasData(s){
+  return [s.truck,s.ticket,s.vol,s.batched,s.arrived,s.empty,s.slumpVal,
+          s.air,s.unitWt,s.concTemp,s.airTemp,s.footnote,
+          (s.specimensManual?s.specimens:"")].some(v=>(v==null?"":String(v)).trim()!=="");
+}
+function startFromSetup(){
+  readSetup();
+  const target = Math.max(1, parseInt($("#sampleCountInput").value,10)||1);
+  const cur = STATE.order.length;
+
+  if (target < cur){
+    const losing=[];
+    for(let i=target;i<cur;i++) if(sampleHasData(STATE.samples[STATE.order[i]])) losing.push("Sample "+(i+1));
+    if (losing.length && !confirm("Lowering the count will remove these samples and their data:\n\n  • "+losing.join("\n  • ")+"\n\nContinue?")) return;
+    while(STATE.order.length>target){ const id=STATE.order.pop(); delete STATE.samples[id]; }
+  } else {
+    while(STATE.order.length<target){ const id=newId(); STATE.samples[id]=makeSample(); STATE.order.push(id); }
+  }
+  if(!STATE.active || !STATE.samples[STATE.active]) STATE.active=STATE.order[0];
+
+  remember("contractors", STATE.contractor);
+  remember("suppliers", STATE.supplier);
+  refreshRememberedLists();
+  showForm();
+}
+
+/* ================================================================== *
+ *  SAMPLE MANAGEMENT  (Add / Duplicate / Remove)
+ * ================================================================== */
+function addSample(){
+  const id=newId(); STATE.samples[id]=makeSample();
+  STATE.order.push(id); STATE.active=id;
+  renderTabs(); renderPanel(); autosave();
+  toast("Added Sample "+sampleNum(id));
+}
+function duplicateActive(){
+  const src=STATE.samples[STATE.active];
+  const id=newId();
+  STATE.samples[id]=Object.assign(makeSample(), JSON.parse(JSON.stringify(src)));
+  const i=STATE.order.indexOf(STATE.active);
+  STATE.order.splice(i+1,0,id); STATE.active=id;
+  renderTabs(); renderPanel(); autosave();
+  toast("Duplicated to Sample "+sampleNum(id));
+}
+function removeActive(){
+  if(STATE.order.length<=1){ toast("Keep at least one sample"); return; }
+  const num=sampleNum(STATE.active);
+  if(!confirm("Remove Sample "+num+" and its data?")) return;
+  const i=STATE.order.indexOf(STATE.active);
+  STATE.order.splice(i,1); delete STATE.samples[STATE.active];
+  STATE.active=STATE.order[Math.max(0,i-1)];
+  renderTabs(); renderPanel(); autosave();
+}
+
+/* ================================================================== *
+ *  FORM SCREEN
+ * ================================================================== */
+function showSetup(){
+  $("#form").style.display="none";
+  $("#setup").style.display="block";
+  $("#siteTag").style.display="none";
+  prefillSetup();
+}
+function showForm(){
+  $("#setup").style.display="none";
+  $("#form").style.display="block";
+  const tag = STATE.projName || (STATE.jegNo?("JEG No. "+STATE.jegNo):"") || "Placement";
+  $("#siteTag").style.display="inline-flex";
+  $("#siteTagName").textContent = tag + (STATE.placeDate? " · "+fmtDateShort(STATE.placeDate):"");
+  renderTabs(); renderPanel(); autosave();
+}
+
+function renderTabs(){
+  const tabs=$("#tabs"); tabs.innerHTML="";
+  STATE.order.forEach((id,i)=>{
+    const t=el("div",{class:"tab"+(id===STATE.active?" active":""),text:"Sample "+(i+1)});
+    t.addEventListener("click",()=>{ STATE.active=id; renderTabs(); renderPanel(); });
+    tabs.appendChild(t);
+  });
+  tabs.appendChild(el("button",{class:"addbtn",text:"＋ Add sample", onclick:addSample}));
+}
+
+/* ---- field builders ---- */
+function secHead(text){ return el("div",{class:"secthead",text}); }
+function labelEl(text, sub){
+  return el("label",{}, [text, sub? el("span",{class:"sub",text:" "+sub}) : null]);
+}
+function textField(label, sub, val, oninput, attrs){
+  const w=el("div",{class:"bfield"});
+  w.appendChild(labelEl(label, sub));
+  const i=el("input",Object.assign({class:"text",type:"text",value:val,autocomplete:"off"}, attrs||{}));
+  i.addEventListener("input",()=>oninput(i.value));
+  w.appendChild(i); return w;
+}
+function timeField(label, val, oninput){
+  const w=el("div",{class:"bfield"});
+  w.appendChild(labelEl(label, null));
+  const i=el("input",{class:"text",type:"time",value:val});
+  i.addEventListener("input",()=>oninput(i.value));
+  w.appendChild(i); return w;
+}
+function listField(label, sub, val, listId, oninput, placeholder){
+  const w=el("div",{class:"bfield"});
+  w.appendChild(labelEl(label, sub));
+  const i=el("input",{class:"text",type:"text",value:val,list:listId,placeholder:placeholder||"",autocomplete:"off"});
+  i.addEventListener("input",()=>oninput(i.value));
+  w.appendChild(i); return w;
+}
+function numField(label, sub, val, oninput, flagSpec){
+  const w=el("div",{class:"bfield"});
+  w.appendChild(labelEl(label, sub));
+  const i=el("input",{class:"text",type:"text",inputmode:"decimal",value:val});
+  w.appendChild(i);
+  let warn=null;
+  if(flagSpec){ warn=el("div",{class:"warn",style:"display:none"}); w.appendChild(warn); }
+  const showWarn=(v)=>{ if(!flagSpec) return; const h=checkFlag(v,flagSpec);
+    if(h){ warn.textContent="⚠ "+h; warn.style.display="flex"; } else warn.style.display="none"; };
+  i.addEventListener("input",()=>{ oninput(i.value); showWarn(i.value); });
+  showWarn(val);
+  return w;
+}
+function consistencyField(s){
+  const w=el("div",{class:"bfield"});
+  w.appendChild(labelEl("Consistency","(slump / spread)"));
+  const row=el("div",{class:"inline"});
+  const sel=el("select",{class:"selsm"});
+  const types=CONSISTENCY_TYPES.slice();
+  if(s.slumpType && !types.includes(s.slumpType)) types.push(s.slumpType);
+  types.forEach(t=> sel.appendChild(el("option",{value:t,text:t})));
+  sel.value=s.slumpType||"Slump";
+  const val=el("input",{class:"text",type:"text",inputmode:"decimal",placeholder:"in.",value:s.slumpVal,style:"max-width:90px"});
+  row.appendChild(sel); row.appendChild(val); row.appendChild(el("span",{class:"unit",text:"in"}));
+  w.appendChild(row);
+  const warn=el("div",{class:"warn",style:"display:none"}); w.appendChild(warn);
+  const upd=()=>{
+    s.slumpType=sel.value; s.slumpVal=val.value; autosave();
+    const h=checkFlag(val.value,FLAGS.slump);
+    if(h){ warn.textContent="⚠ "+h; warn.style.display="flex"; } else warn.style.display="none";
+  };
+  sel.addEventListener("change",upd); val.addEventListener("input",upd);
+  const h0=checkFlag(s.slumpVal,FLAGS.slump); if(h0){ warn.textContent="⚠ "+h0; warn.style.display="flex"; }
+  return w;
+}
+function cylinderField(s){
+  const w=el("div",{class:"bfield"});
+  w.appendChild(labelEl("Cylinders cast","(count)"));
+  const stp=el("div",{class:"stepper"});
+  const dec=el("button",{type:"button",text:"−","aria-label":"decrease"});
+  const inp=el("input",{type:"number",min:"0",max:"12",value:String(s.cylinders),inputmode:"numeric","aria-label":"cylinders cast"});
+  const inc=el("button",{type:"button",text:"+","aria-label":"increase"});
+  stp.appendChild(dec); stp.appendChild(inp); stp.appendChild(inc);
+  w.appendChild(stp);
+  const apply=()=>{
+    let v=parseInt(inp.value,10); if(isNaN(v)||v<0) v=0; if(v>12) v=12; inp.value=v;
+    s.cylinders=v;
+    if(!s.specimensManual){ const si=$("#specInput"); if(si) si.value=autoSpecimens(sampleNum(STATE.active), v); }
+    autosave();
+  };
+  dec.addEventListener("click",()=>{ inp.value=Math.max(0,(parseInt(inp.value,10)||0)-1); apply(); });
+  inc.addEventListener("click",()=>{ inp.value=(parseInt(inp.value,10)||0)+1; apply(); });
+  inp.addEventListener("change", apply);
+  return w;
+}
+function specimensField(s){
+  const w=el("div",{class:"bfield"});
+  w.appendChild(el("label",{},["Specimens cast ", el("span",{class:"sub",id:"specMode",text:s.specimensManual?"(manual)":"(auto)"})]));
+  const inp=el("input",{class:"text",id:"specInput",type:"text",value: s.specimensManual? s.specimens : autoSpecimens(sampleNum(STATE.active), s.cylinders)});
+  inp.addEventListener("input",()=>{ s.specimensManual=true; s.specimens=inp.value; $("#specMode").textContent="(manual)"; autosave(); });
+  w.appendChild(inp);
+  const reset=el("button",{class:"linkbtn",type:"button",text:"↺ Reset to auto", onclick:()=>{
+    s.specimensManual=false; s.specimens="";
+    inp.value=autoSpecimens(sampleNum(STATE.active), s.cylinders);
+    $("#specMode").textContent="(auto)"; autosave();
+  }});
+  w.appendChild(reset);
+  return w;
+}
+
+function renderPanel(){
+  const id=STATE.active, s=STATE.samples[id], num=sampleNum(id);
+  const panel=$("#panel"); panel.innerHTML="";
+
+  panel.appendChild(el("h2",{text:"Sample "+num}));
+  panel.appendChild(el("div",{class:"barnsub",text:subLine()}));
+  panel.appendChild(el("div",{class:"barnctl"},[
+    el("button",{text:"⧉ Duplicate", onclick:duplicateActive}),
+    el("button",{class:"danger", text:"🗑 Remove sample", onclick:removeActive})
+  ]));
+
+  /* Delivery */
+  panel.appendChild(secHead("Delivery"));
+  const g1=el("div",{class:"sfields"});
+  g1.appendChild(textField("Truck #", null, s.truck, v=>{s.truck=v;autosave();}, {placeholder:"e.g. Truck 05-4"}));
+  g1.appendChild(textField("Ticket #", null, s.ticket, v=>{s.ticket=v;autosave();}, {placeholder:"e.g. 3554"}));
+  g1.appendChild(textField("Load / Cum. Vol", "(yd³)", s.vol, v=>{s.vol=v;autosave();}, {placeholder:"e.g. 8 / 24"}));
+  panel.appendChild(g1);
+
+  /* Times */
+  panel.appendChild(secHead("Times"));
+  const g2=el("div",{class:"sfields"});
+  g2.appendChild(timeField("Batched", s.batched, v=>{s.batched=v;autosave();updPT();}));
+  g2.appendChild(timeField("Arrived", s.arrived, v=>{s.arrived=v;autosave();updPT();}));
+  g2.appendChild(timeField("Empty", s.empty, v=>{s.empty=v;autosave();updPT();}));
+  panel.appendChild(g2);
+  const ptChip=el("div",{class:"chip",id:"ptChip"});
+  panel.appendChild(ptChip);
+  function updPT(){
+    const m=placementMinutes(s);
+    if(m==null){ ptChip.textContent="Placement time — set Arrived and Empty to auto-calculate"; ptChip.classList.add("muted"); }
+    else { ptChip.textContent="Placement time:  "+m+" min   (Empty − Arrived)"; ptChip.classList.remove("muted"); }
+  }
+  updPT();
+
+  /* Field tests */
+  panel.appendChild(secHead("Field tests"));
+  const g3=el("div",{class:"sfields"});
+  g3.appendChild(consistencyField(s));
+  g3.appendChild(numField("Air content","(%)", s.air, v=>{s.air=v;autosave();}, FLAGS.air));
+  g3.appendChild(numField("Unit weight","(lb/ft³)", s.unitWt, v=>{s.unitWt=v;autosave();}, FLAGS.unitWt));
+  g3.appendChild(numField("Concrete temp","(°F)", s.concTemp, v=>{s.concTemp=v;autosave();}, FLAGS.concTemp));
+  g3.appendChild(numField("Air temp","(°F)", s.airTemp, v=>{s.airTemp=v;autosave();}, null));
+  panel.appendChild(g3);
+
+  /* Specimens */
+  panel.appendChild(secHead("Specimens"));
+  const g4=el("div",{class:"sfields"});
+  g4.appendChild(cylinderField(s));
+  g4.appendChild(specimensField(s));
+  g4.appendChild(listField("Specimen size", null, s.specSize, "specSizeOptions", v=>{s.specSize=v;autosave();}, '4"d x 8"h'));
+  g4.appendChild(listField("Sample type", null, s.sampleType, "sampleTypeOptions", v=>{s.sampleType=v;autosave();}, "NA"));
+  panel.appendChild(g4);
+
+  /* Admixtures & per-sample note */
+  panel.appendChild(secHead("Admixtures & notes"));
+  const g5=el("div",{class:"sfields"});
+  g5.appendChild(listField("On-site admixtures", null, s.admix, "admixOptions", v=>{s.admix=v;autosave();}, "NA"));
+  g5.appendChild(textField("Footnote", "(adds a * note for this sample)", s.footnote, v=>{s.footnote=v;autosave();}, {placeholder:"e.g. Moved pump truck"}));
+  panel.appendChild(g5);
+}
+
+/* ================================================================== *
+ *  SAVE / LOAD  — self-contained HTML (tap to reopen on iPad)
+ * ================================================================== */
+function downloadBlob(filename, blob){
+  const a=document.createElement("a"), url=URL.createObjectURL(blob);
+  a.href=url; a.download=filename; document.body.appendChild(a); a.click();
+  setTimeout(()=>{URL.revokeObjectURL(url); a.remove();},120);
+}
+async function shareOrDownload(filename, blob, mime){
+  try{
+    const file=new File([blob], filename, {type:mime});
+    if (navigator.canShare && navigator.canShare({files:[file]})){
+      await navigator.share({files:[file], title:filename});
+      return "shared";
+    }
+  }catch(e){ if(e && e.name==="AbortError") return "abort"; }
+  downloadBlob(filename, blob);
+  return "download";
+}
+function fileStem(){
+  const bits=[];
+  if(STATE.projName) bits.push(STATE.projName);
+  else if(STATE.jegNo) bits.push(STATE.jegNo);
+  if(STATE.placeDate) bits.push(fmtDateShort(STATE.placeDate).replace(/\//g,"-"));
+  return safeName(bits.join(" - ")) || "Concrete Placement";
+}
+function buildSelfContainedHtml(){
+  const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(serialize()))));
+  const tag = '<div id="concreteSaved" hidden>'+b64+'</div>\n';
+  const i = PRISTINE_HTML.lastIndexOf("</body>");
+  return i<0 ? PRISTINE_HTML+tag : PRISTINE_HTML.slice(0,i)+tag+PRISTINE_HTML.slice(i);
+}
+async function saveFile(){
+  const fn = "Concrete Placement - "+fileStem()+".html";
+  const how = await shareOrDownload(fn, new Blob([buildSelfContainedHtml()],{type:"text/html"}), "text/html");
+  if (how==="shared")        toast("Choose “Save to Files” to keep it");
+  else if (how==="download") toast("Saved "+fn+" — reopen it to resume");
+}
+function openFileDialog(){ $("#fileInput").value=""; $("#fileInput").click(); }
+function handleFile(file){
+  const reader=new FileReader();
+  reader.onload=()=>{
+    try{
+      const text=reader.result; let data;
+      if (/^\s*\{/.test(text)) data=JSON.parse(text);
+      else{
+        // Parse the saved page as a DOM and read the real #concreteSaved node.
+        // (A raw-text regex would match the literal id="concreteSaved" inside
+        //  this script's own source before reaching the actual data div.)
+        const node=new DOMParser().parseFromString(text,"text/html").getElementById("concreteSaved");
+        if(!node || !node.textContent.trim()) throw new Error("No saved placement data found in that file");
+        data=JSON.parse(decodeURIComponent(escape(atob(node.textContent.trim()))));
+      }
+      if (!data || !data.order) throw new Error("Not a Concrete Placement file");
+      deserialize(data); showForm(); toast("Loaded "+file.name);
+    }catch(e){ alert("Could not open that file:\n"+e.message); }
+  };
+  reader.readAsText(file);
+}
+
+/* ================================================================== *
+ *  Shared report-content builder (used by both Excel + Print)
+ * ================================================================== */
+function timesLines(s, marker){
+  const L=(name,t)=>{ const f=fmtTime12(t); return f? name+": "+f : name+":"; };
+  return [ L("Batched",s.batched), L("Arrived",s.arrived), L("Empty",s.empty)+(marker||"") ];
+}
+function consistencyText(s){ return s.slumpVal!=="" ? (s.slumpType||"Slump")+": "+s.slumpVal+" in" : ""; }
+function airText(s){ return (s.air!=="" && s.air!=null) ? "Result: "+s.air : ""; }
+function notesLines(){ return (STATE.notes||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean); }
+// rows + footnotes, computing the * / ** markers in sample order
+function reportBody(){
+  let fcount=0; const footnotes=[]; const rows=[];
+  STATE.order.forEach((id,idx)=>{
+    const s=STATE.samples[id], num=idx+1;
+    let marker="";
+    if((s.footnote||"").trim()){ fcount++; marker="*".repeat(fcount); footnotes.push(marker+" "+s.footnote.trim()); }
+    const pmin=placementMinutes(s);
+    rows.push({
+      num,
+      truckTicket:[s.truck,s.ticket].filter(x=>(x||"").trim()!=="").join("\n"),
+      vol:s.vol,
+      times:timesLines(s,marker).join("\n"),
+      pmin: pmin==null?"":pmin,
+      consistency:consistencyText(s),
+      air:airText(s),
+      unitWt:s.unitWt, concTemp:s.concTemp, airTemp:s.airTemp,
+      admix:s.admix, specimens:specimensOf(id), specSize:s.specSize, sampleType:s.sampleType
+    });
+  });
+  return {rows, footnotes};
+}
+
+/* ================================================================== *
+ *  EXCEL EXPORT  (real .xlsx, no libraries — reproduces the JEG report)
+ * ================================================================== */
+const CRC_TABLE=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1);t[n]=c>>>0;}return t;})();
+function crc32(b){let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC_TABLE[(c^b[i])&0xFF]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+function zipStore(files){
+  const enc=new TextEncoder();
+  const u16=n=>[n&0xFF,(n>>>8)&0xFF];
+  const u32=n=>[n&0xFF,(n>>>8)&0xFF,(n>>>16)&0xFF,(n>>>24)&0xFF];
+  const parts=[], central=[]; let offset=0;
+  for(const f of files){
+    const name=enc.encode(f.name), data=f.data, crc=crc32(data);
+    const lh=new Uint8Array([].concat(u32(0x04034b50),u16(20),u16(0),u16(0),u16(0),u16(0),
+      u32(crc),u32(data.length),u32(data.length),u16(name.length),u16(0)));
+    parts.push(lh,name,data);
+    central.push({rec:new Uint8Array([].concat(u32(0x02014b50),u16(20),u16(20),u16(0),u16(0),u16(0),u16(0),
+      u32(crc),u32(data.length),u32(data.length),u16(name.length),u16(0),u16(0),u16(0),u16(0),u32(0),u32(offset))),name});
+    offset+=lh.length+name.length+data.length;
+  }
+  const cdStart=offset; let cdSize=0;
+  for(const c of central){ parts.push(c.rec,c.name); cdSize+=c.rec.length+c.name.length; }
+  parts.push(new Uint8Array([].concat(u32(0x06054b50),u16(0),u16(0),u16(central.length),u16(central.length),
+    u32(cdSize),u32(cdStart),u16(0))));
+  let total=0; for(const p of parts) total+=p.length;
+  const out=new Uint8Array(total); let pos=0;
+  for(const p of parts){ out.set(p,pos); pos+=p.length; }
+  return out;
+}
+const xesc=s=>String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const _enc=new TextEncoder();
+const part=(name,str)=>({name,data:_enc.encode(str)});
+const COL=i=>{ let s=""; i++; while(i>0){ const m=(i-1)%26; s=String.fromCharCode(65+m)+s; i=(i-(m+1))/26; } return s; };
+const cref=(c,r)=>COL(c)+r;
+function cell(ref,s,text){
+  return `<c r="${ref}"${s!=null?` s="${s}"`:""} t="inlineStr"><is><t xml:space="preserve">${xesc(text)}</t></is></c>`;
+}
+function numCell(ref,s,v){
+  const t=(v==null?"":String(v)).trim();
+  if(t!=="" && !isNaN(Number(t)) && isFinite(Number(t))) return `<c r="${ref}"${s!=null?` s="${s}"`:""}><v>${Number(t)}</v></c>`;
+  return cell(ref,s,t);
+}
+
+const STYLES_XML =
+`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+<fonts count="7">
+<font><sz val="11"/><name val="Calibri"/></font>
+<font><b/><sz val="16"/><color rgb="FF1F4E79"/><name val="Calibri"/></font>
+<font><b/><sz val="12"/><name val="Calibri"/></font>
+<font><sz val="9"/><color rgb="FF6B7785"/><name val="Calibri"/></font>
+<font><b/><sz val="11"/><name val="Calibri"/></font>
+<font><b/><sz val="10"/><name val="Calibri"/></font>
+<font><sz val="10"/><name val="Calibri"/></font>
+</fonts>
+<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE9EFF7"/><bgColor indexed="64"/></patternFill></fill></fills>
+<borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color indexed="64"/></left><right style="thin"><color indexed="64"/></right><top style="thin"><color indexed="64"/></top><bottom style="thin"><color indexed="64"/></bottom><diagonal/></border></borders>
+<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+<cellXfs count="12">
+<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+<xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"><alignment horizontal="left" vertical="center"/></xf>
+<xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+<xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+<xf numFmtId="0" fontId="4" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+<xf numFmtId="0" fontId="6" fillId="0" borderId="0" xfId="0" applyFont="1"/>
+<xf numFmtId="0" fontId="4" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center"/></xf>
+<xf numFmtId="0" fontId="0" fillId="2" borderId="0" xfId="0" applyFill="1" applyAlignment="1"><alignment vertical="center"/></xf>
+<xf numFmtId="0" fontId="5" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>
+<xf numFmtId="0" fontId="6" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf>
+<xf numFmtId="0" fontId="6" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="top" wrapText="1"/></xf>
+<xf numFmtId="0" fontId="6" fillId="0" borderId="1" xfId="0" applyFont="1" applyBorder="1" applyAlignment="1"><alignment horizontal="left" vertical="top" wrapText="1"/></xf>
+</cellXfs>
+<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>
+</styleSheet>`;
+
+function buildSheet(){
+  const rows=[], merges=[]; let R=0;
+  const NCOLS=14;
+  const put=(r,cells,ht)=>{ rows.push(`<row r="${r}"${ht?` ht="${ht}" customHeight="1"`:""}>${cells}</row>`); };
+  const merge=(c1,r1,c2,r2)=>{ merges.push(`${COL(c1)}${r1}:${COL(c2)}${r2}`); };
+
+  /* Letterhead */
+  R++; put(R, cell(cref(0,R),1,"Johnson Engineering Group, LLC"), 22); merge(0,R,13,R);
+  R++; put(R, cell(cref(0,R),2,"Concrete Placement Summary")); merge(0,R,13,R);
+  R++; put(R, cell(cref(0,R),3,"PO Box 384   ·   Windom, MN 56101   ·   http://www.johnsonengrp.com")); merge(0,R,13,R);
+  R++; put(R,"");
+  R++; put(R, cell(cref(0,R),4,"Report Date:")+cell(cref(2,R),0,fmtDateShort(STATE.reportDate)));
+  R++; put(R,"");
+  R++; put(R, cell(cref(0,R),4,"Client:")+cell(cref(7,R),4,"Project:"));
+  R++; put(R, cell(cref(0,R),0,STATE.clientName)+cell(cref(7,R),0, STATE.jegNo?("JEG No. "+STATE.jegNo):"")); merge(0,R,5,R); merge(7,R,13,R);
+  R++; put(R, cell(cref(0,R),0,STATE.clientAddr1)+cell(cref(7,R),0,STATE.projName)); merge(0,R,5,R); merge(7,R,13,R);
+  R++; put(R, cell(cref(0,R),0,STATE.clientAddr2)+cell(cref(7,R),0,STATE.projLoc)); merge(0,R,5,R); merge(7,R,13,R);
+  R++; put(R,"");
+
+  /* Placement band — shaded 3×3 grid of label/value pairs */
+  const band=[
+    [["Placement Date:",fmtDateShort(STATE.placeDate)],["Placement Location:",STATE.placeLoc],["Placement Method:",STATE.method]],
+    [["Weather:",STATE.weather],["Location Details:",STATE.locDetails],["Mix Design:",STATE.mix]],
+    [["Contractor:",STATE.contractor],["Technician:",STATE.tech],["Supplier:",STATE.supplier]]
+  ];
+  const labCols=[0,5,9], valCols=[2,7,11];
+  const labSpan=[[0,1],[5,6],[9,10]], valSpan=[[2,4],[7,8],[11,13]];
+  band.forEach(brow=>{
+    R++; let cells="";
+    brow.forEach((pair,pi)=>{ cells+=cell(cref(labCols[pi],R),6,pair[0])+cell(cref(valCols[pi],R),7,pair[1]||""); });
+    put(R, cells, 18);
+    [0,1,2].forEach(pi=>{ merge(labSpan[pi][0],R,labSpan[pi][1],R); merge(valSpan[pi][0],R,valSpan[pi][1],R); });
+  });
+  R++; put(R,"");
+
+  /* Table header */
+  const headers=["Sample","Truck #\nTicket #","Load/Cum.\nVol (yd³)","Times","Placement\nTime (min)","Consistency",
+    "Air\nContent (%)","Unit Weight\n(lb/ft³)","Concrete\nTemp (°F)","Air\nTemp (°F)","On-Site\nAdmixtures","Specimens\nCast","Specimen\nSize","Sample\nType"];
+  R++; { let cells=""; for(let c=0;c<NCOLS;c++) cells+=cell(cref(c,R),8,headers[c]); put(R,cells,42); }
+
+  /* Sample rows */
+  const body=reportBody();
+  body.rows.forEach(row=>{
+    R++; let cells="";
+    cells+=numCell(cref(0,R),9,row.num);
+    cells+=cell(cref(1,R),10,row.truckTicket);
+    cells+=cell(cref(2,R),10,row.vol);
+    cells+=cell(cref(3,R),11,row.times);
+    cells+=numCell(cref(4,R),9,row.pmin);
+    cells+=cell(cref(5,R),10,row.consistency);
+    cells+=cell(cref(6,R),10,row.air);
+    cells+=numCell(cref(7,R),9,row.unitWt);
+    cells+=numCell(cref(8,R),9,row.concTemp);
+    cells+=numCell(cref(9,R),9,row.airTemp);
+    cells+=cell(cref(10,R),10,row.admix);
+    cells+=cell(cref(11,R),10,row.specimens);
+    cells+=cell(cref(12,R),10,row.specSize);
+    cells+=cell(cref(13,R),9,row.sampleType);
+    put(R, cells, 46);
+  });
+
+  /* Notes */
+  R++; put(R,"");
+  R++; put(R, cell(cref(0,R),4,"Notes:"));
+  notesLines().forEach(line=>{ R++; put(R, cell(cref(0,R),5,line)); merge(0,R,13,R); });
+  body.footnotes.forEach(fn=>{ R++; put(R, cell(cref(0,R),5,fn)); merge(0,R,13,R); });
+
+  const widths=[8,13,11,21,11,12,11,11,11,9,14,13,12,11];
+  const cols=`<cols>${widths.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join("")}</cols>`;
+  const mc=merges.length? `<mergeCells count="${merges.length}">${merges.map(m=>`<mergeCell ref="${m}"/>`).join("")}</mergeCells>`:"";
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">${cols}<sheetData>${rows.join("")}</sheetData>${mc}</worksheet>`;
+}
+
+function exportXlsx(){
+  const files=[];
+  files.push(part("xl/worksheets/sheet1.xml", buildSheet()));
+  files.push(part("xl/styles.xml", STYLES_XML));
+  files.push(part("xl/workbook.xml",
+`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Placement Summary" sheetId="1" r:id="rId1"/></sheets></workbook>`));
+  files.push(part("xl/_rels/workbook.xml.rels",
+`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`));
+  files.push(part("[Content_Types].xml",
+`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>`));
+  files.push(part("_rels/.rels",
+`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`));
+
+  const zip=zipStore(files);
+  const fn="Concrete Placement - "+fileStem()+".xlsx";
+  shareOrDownload(fn, new Blob([zip],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"}),
+                  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+  toast("Exported "+fn);
+  return zip;
+}
+
+/* ================================================================== *
+ *  PRINT  (clean on-screen report mirroring the Excel)
+ * ================================================================== */
+function buildPrint(){
+  const root=$("#printArea"); root.innerHTML="";
+
+  const head=el("div",{class:"phead"});
+  const left=el("div",{});
+  left.appendChild(el("div",{class:"pco",text:"Johnson Engineering Group, LLC"}));
+  left.appendChild(el("div",{class:"ptitle",text:"Concrete Placement Summary"}));
+  left.appendChild(el("div",{class:"paddr",text:"PO Box 384  ·  Windom, MN 56101  ·  http://www.johnsonengrp.com"}));
+  const right=el("div",{class:"pright"});
+  right.appendChild(el("div",{},[el("b",{text:"Report Date: "}), fmtDateShort(STATE.reportDate)]));
+  head.appendChild(left); head.appendChild(right);
+  root.appendChild(head);
+
+  const blocks=el("div",{class:"pblocks"});
+  const cb=el("div",{});
+  cb.appendChild(el("div",{},[el("b",{text:"Client"})]));
+  [STATE.clientName,STATE.clientAddr1,STATE.clientAddr2].filter(Boolean).forEach(x=>cb.appendChild(el("div",{text:x})));
+  const pb=el("div",{});
+  pb.appendChild(el("div",{},[el("b",{text:"Project"})]));
+  [STATE.jegNo?("JEG No. "+STATE.jegNo):"",STATE.projName,STATE.projLoc].filter(Boolean).forEach(x=>pb.appendChild(el("div",{text:x})));
+  blocks.appendChild(cb); blocks.appendChild(pb);
+  root.appendChild(blocks);
+
+  const band=el("table",{class:"pband"});
+  const bandRows=[
+    [["Placement Date",fmtDateShort(STATE.placeDate)],["Placement Location",STATE.placeLoc],["Placement Method",STATE.method]],
+    [["Weather",STATE.weather],["Location Details",STATE.locDetails],["Mix Design",STATE.mix]],
+    [["Contractor",STATE.contractor],["Technician",STATE.tech],["Supplier",STATE.supplier]]
+  ];
+  bandRows.forEach(br=>{
+    const tr=el("tr",{});
+    br.forEach(p=>{ tr.appendChild(el("td",{class:"l",text:p[0]+":"})); tr.appendChild(el("td",{text:p[1]||""})); });
+    band.appendChild(tr);
+  });
+  root.appendChild(band);
+
+  const headers=["Sample","Truck # / Ticket #","Load/Cum. Vol (yd³)","Times","Placement Time (min)","Consistency",
+    "Air Content (%)","Unit Weight (lb/ft³)","Concrete Temp (°F)","Air Temp (°F)","On-Site Admixtures","Specimens Cast","Specimen Size","Sample Type"];
+  const tab=el("table",{class:"ptab"});
+  const thr=el("tr",{}); headers.forEach(h=>thr.appendChild(el("th",{text:h}))); tab.appendChild(thr);
+  const body=reportBody();
+  body.rows.forEach(r=>{
+    const tr=el("tr",{});
+    tr.appendChild(el("td",{text:String(r.num)}));
+    tr.appendChild(el("td",{text:r.truckTicket.replace(/\n/g,"  ·  ")}));
+    tr.appendChild(el("td",{text:r.vol}));
+    tr.appendChild(el("td",{class:"times",text:r.times}));
+    tr.appendChild(el("td",{text:String(r.pmin)}));
+    tr.appendChild(el("td",{text:r.consistency}));
+    tr.appendChild(el("td",{text:r.air}));
+    tr.appendChild(el("td",{text:r.unitWt}));
+    tr.appendChild(el("td",{text:r.concTemp}));
+    tr.appendChild(el("td",{text:r.airTemp}));
+    tr.appendChild(el("td",{text:r.admix}));
+    tr.appendChild(el("td",{text:r.specimens}));
+    tr.appendChild(el("td",{text:r.specSize}));
+    tr.appendChild(el("td",{text:r.sampleType}));
+    tab.appendChild(tr);
+  });
+  root.appendChild(tab);
+
+  const all=notesLines().concat(body.footnotes);
+  if(all.length){
+    const nt=el("div",{class:"pnotes"});
+    nt.appendChild(el("b",{text:"Notes:"}));
+    all.forEach(line=> nt.appendChild(el("div",{text:line})));
+    root.appendChild(nt);
+  }
+}
+function printReport(){ buildPrint(); window.print(); }
+
+/* ================================================================== *
+ *  WIRE-UP
+ * ================================================================== */
+function capturePristine(){
+  const root=document.documentElement.cloneNode(true);
+  const s=root.querySelector("#concreteSaved"); if(s) s.remove();
+  PRISTINE_HTML = "<!DOCTYPE html>\n"+root.outerHTML;
+}
+
+function init(){
+  loadLists();
+  fillDatalist("methodOptions", METHOD_OPTIONS);
+  fillDatalist("weatherOptions", WEATHER_OPTIONS);
+  fillDatalist("specSizeOptions", SPEC_SIZES);
+  fillDatalist("sampleTypeOptions", SAMPLE_TYPES);
+  fillDatalist("admixOptions", ADMIX_OPTIONS);
+  refreshRememberedLists();
+
+  capturePristine();
+  buildSetup();
+
+  $("#startBtn").addEventListener("click", startFromSetup);
+  $("#loadFileBtn").addEventListener("click", openFileDialog);
+  $("#setupBtn").addEventListener("click", showSetup);
+  $("#saveBtn").addEventListener("click", saveFile);
+  $("#openBtn").addEventListener("click", openFileDialog);
+  $("#printBtn").addEventListener("click", printReport);
+  $("#xlsxBtn").addEventListener("click", ()=>exportXlsx());
+  $("#fileInput").addEventListener("change", e=>{ if(e.target.files[0]) handleFile(e.target.files[0]); });
+
+  if ("serviceWorker" in navigator && location.protocol.indexOf("http")===0){
+    navigator.serviceWorker.register("sw.js").catch(()=>{});
+  }
+
+  window.__concrete = { STATE:()=>STATE, exportXlsx, buildSheet, serialize, deserialize,
+                        startFromSetup, showForm, buildPrint, buildSelfContainedHtml, addSample, reportBody };
+
+  // Restore embedded data (self-contained save) and jump to the form.
+  const embedded=document.getElementById("concreteSaved");
+  if (embedded && embedded.textContent.trim()){
+    try{
+      const data=JSON.parse(decodeURIComponent(escape(atob(embedded.textContent.trim()))));
+      if (data && data.order){ deserialize(data); showForm(); return; }
+    }catch(e){}
+  }
+
+  // Otherwise offer to resume the last autosaved session.
+  try{
+    const raw=localStorage.getItem(AUTOSAVE_KEY);
+    if (raw){
+      const data=JSON.parse(raw);
+      if (data && data.order && data.order.length){
+        const label=(data.projName || (data.jegNo?("JEG No. "+data.jegNo):"") || "Placement");
+        $("#resumeMeta").textContent =
+          label + " · " + data.order.length + (data.order.length===1?" sample":" samples") +
+          (data.savedAt?(" · "+new Date(data.savedAt).toLocaleString()):"");
+        $("#resumeBox").style.display="block";
+        $("#resumeBtn").addEventListener("click",()=>{ deserialize(data); showForm(); });
+        $("#resumeDiscard").addEventListener("click",()=>{ localStorage.removeItem(AUTOSAVE_KEY); $("#resumeBox").style.display="none"; });
+      }
+    }
+  }catch(e){}
+}
+document.addEventListener("DOMContentLoaded", init);
+</script>
+</body>
+</html>

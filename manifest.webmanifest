@@ -1,0 +1,14 @@
+{
+  "name": "Concrete Placement Summary",
+  "short_name": "Concrete",
+  "description": "Johnson Engineering Group concrete field placement summary",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f4f6f8",
+  "theme_color": "#1f4e79",
+  "icons": [
+    { "src": "Concrete_icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
